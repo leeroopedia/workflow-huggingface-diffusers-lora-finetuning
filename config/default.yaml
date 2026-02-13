@@ -1,0 +1,85 @@
+# LoRA Fine-tuning Configuration
+# ================================
+
+# Model
+model:
+  pretrained_model_name_or_path: "stable-diffusion-v1-5/stable-diffusion-v1-5"
+  revision: null
+  variant: null
+
+# LoRA
+lora:
+  rank: 4
+  alpha: 4  # Typically set equal to rank
+  target_modules:
+    - "to_k"
+    - "to_q"
+    - "to_v"
+    - "to_out.0"
+  init_weights: "gaussian"
+
+# Dataset
+dataset:
+  name: "lambdalabs/naruto-blip-captions"
+  config_name: null
+  image_column: "image"
+  caption_column: "text"
+  resolution: 512
+  center_crop: false
+  random_flip: true
+
+# Training
+training:
+  output_dir: "outputs/lora-finetuned"
+  seed: 42
+  train_batch_size: 4
+  num_train_epochs: 10
+  max_train_steps: null
+  gradient_accumulation_steps: 1
+  gradient_checkpointing: false
+  learning_rate: 1.0e-4
+  scale_lr: false
+  lr_scheduler: "cosine"
+  lr_warmup_steps: 500
+  max_grad_norm: 1.0
+  mixed_precision: "fp16"  # "no", "fp16", "bf16"
+  use_8bit_adam: false
+  allow_tf32: true
+  dataloader_num_workers: 4
+
+# Optimizer
+optimizer:
+  beta1: 0.9
+  beta2: 0.999
+  weight_decay: 0.01
+  epsilon: 1.0e-8
+
+# Noise
+noise:
+  prediction_type: null  # null uses scheduler default ("epsilon")
+  noise_offset: 0.0
+  snr_gamma: null  # Set to 5.0 for Min-SNR weighting
+
+# Validation
+validation:
+  prompt: null  # Set a prompt to enable validation, e.g. "a naruto character"
+  num_images: 4
+  every_n_epochs: 1
+  inference_steps: 30
+
+# Checkpointing
+checkpointing:
+  every_n_steps: 500
+  total_limit: 3
+  resume_from: null  # Path or "latest"
+
+# Logging
+logging:
+  report_to: "tensorboard"  # "tensorboard", "wandb", "all"
+  logging_dir: "logs"
+
+# Hub
+hub:
+  push_to_hub: false
+  model_id: null
+  token: null
